@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#d9e4d4">
+
+    <title>和旬｜Low-Poly 日式村落</title>
+
+    <!-- Three.js 模組設定 -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <!-- 日式村落 CSS -->
+    <link rel="stylesheet" href="./garden.css">
+
+</head>
+
+<body>
+
+    <!-- =================================
+         1. 3D 村落場景
+    ================================== -->
+
+    <div id="garden-container">
+
+        <!-- Three.js Canvas 將由 garden.js 建立 -->
+
+    </div>
+
+
+    <!-- =================================
+         2. 左上角品牌標題
+    ================================== -->
+
+    <header class="garden-title">
+
+        <span>WASHUN JAPANESE DINING</span>
+
+        <h1>和旬日式村落</h1>
+
+        <p>在四季之間，尋找片刻寧靜。</p>
+
+    </header>
+
+
+  
+
+   
+
+
+    <!-- =================================
+         5. 房屋與餐廳資訊面板
+    ================================== -->
+
+    <section
+        class="info-panel"
+        id="infoPanel"
+        aria-live="polite">
+
+        <button
+            type="button"
+            class="close-btn"
+            id="closePanel"
+            aria-label="關閉資訊">
+
+            ×
+
+        </button>
+
+        <div class="info-kicker">
+            WASHUN VILLAGE
+        </div>
+
+        <h2 id="infoTitle">
+            房屋名稱
+        </h2>
+
+        <p id="infoDescription">
+            房屋介紹內容
+        </p>
+
+        <div
+            class="info-number"
+            id="infoNumber">
+
+            BUILDING 01
+
+        </div>
+
+        <!-- 只在主餐廳資訊中顯示 -->
+        <button
+            type="button"
+            class="primary-btn"
+            id="enterRestaurantBtn"
+            hidden>
+
+            進入餐廳 →
+
+        </button>
+
+    </section>
+
+
+    <!-- =================================
+         6. 餐廳室內介面
+    ================================== -->
+
+    <section
+        class="interior-panel"
+        id="interiorPanel"
+        aria-label="和旬餐廳室內">
+
+        <div class="interior-header">
+
+            <div>
+
+                <span class="info-kicker">
+                    WASHUN JAPANESE DINING
+                </span>
+
+                <h2>和旬・日式料理</h2>
+
+                <p>
+                    以旬味款待每一次相遇。
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                class="close-btn"
+                id="exitRestaurantBtn"
+                aria-label="離開餐廳">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+        <div class="interior-content">
+
+            <div class="interior-decoration">
+                <span>和</span>
+                <span>旬</span>
+            </div>
+
+            <h3>歡迎來到和旬</h3>
+
+            <p>
+                在木質與暖光交織的空間中，
+                品味四季食材帶來的美好。
+            </p>
+
+            <button
+                type="button"
+                class="primary-btn"
+                id="openMenuBtn">
+
+                🍱 查看餐廳菜單
+
+            </button>
+
+        </div>
+
+
+        <div class="interior-footer">
+
+            <span>WASHUN JAPANESE DINING</span>
+
+            <span>一期一會</span>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         7. 餐廳菜單視窗
+    ================================== -->
+
+    <section
+        class="menu-modal"
+        id="menuModal"
+        aria-label="和旬餐廳菜單"
+        aria-hidden="true">
+
+        <div class="menu-modal-content">
+
+            <button
+                type="button"
+                class="close-btn"
+                id="closeMenuBtn"
+                aria-label="關閉菜單">
+
+                ×
+
+            </button>
+
+            <div class="menu-heading">
+
+                <span class="info-kicker">
+                    WASHUN MENU
+                </span>
+
+                <h2>旬味料理</h2>
+
+                <p>
+                    依照季節，細細品味每一道料理。
+                </p>
+
+            </div>
+
+
+            <!-- 菜單分類 -->
+
+            <div class="menu-tabs">
+
+                <button
+                    type="button"
+                    class="menu-tab active"
+                    data-menu-category="all">
+
+                    全部
+
+                </button>
+
+                <button
+                    type="button"
+                    class="menu-tab"
+                    data-menu-category="main">
+
+                    主餐
+
+                </button>
+
+                <button
+                    type="button"
+                    class="menu-tab"
+                    data-menu-category="sushi">
+
+                    壽司
+
+                </button>
+
+                <button
+                    type="button"
+                    class="menu-tab"
+                    data-menu-category="dessert">
+
+                    甜點
+
+                </button>
+
+                <button
+                    type="button"
+                    class="menu-tab"
+                    data-menu-category="drink">
+
+                    飲品
+
+                </button>
+
+            </div>
+
+
+            <!-- 菜單內容由 garden.js 生成 -->
+
+            <div
+                class="menu-grid"
+                id="menuGrid">
+
+                <p>
+                    料理資料載入中...
+                </p>
+
+            </div>
+
+
+            <div class="menu-footer">
+
+                <p>
+                    WASHUN JAPANESE DINING
+                </p>
+
+                <span>
+                    ※ 此為網站展示菜單，價格及品項可自行修改。
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+   
+
+    <!-- =================================
+         9. 季節選擇視窗
+    ================================== -->
+
+    <section
+        class="season-modal"
+        id="seasonModal"
+        aria-label="選擇季節">
+
+        <div class="season-content">
+
+            <button
+                type="button"
+                class="close-btn"
+                id="closeSeasonBtn"
+                aria-label="關閉季節選單">
+
+                ×
+
+            </button>
+
+            <span class="info-kicker">
+                FOUR SEASONS
+            </span>
+
+            <h2>選擇村落季節</h2>
+
+            <div class="season-options">
+
+                <button
+                    type="button"
+                    class="season-option"
+                    data-season="spring">
+
+                    🌸
+                    <span>春季</span>
+                    <small>SPRING</small>
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="season-option"
+                    data-season="summer">
+
+                    🌿
+                    <span>夏季</span>
+                    <small>SUMMER</small>
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="season-option"
+                    data-season="autumn">
+
+                    🍁
+                    <span>秋季</span>
+                    <small>AUTUMN</small>
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="season-option"
+                    data-season="winter">
+
+                    ❄️
+                    <span>冬季</span>
+                    <small>WINTER</small>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         10. 村民資訊
+    ================================== -->
+
+    <section
+        class="people-panel"
+        id="peoplePanel"
+        aria-live="polite">
+
+        <button
+            type="button"
+            class="close-btn"
+            id="closePeoplePanel"
+            aria-label="關閉人物資訊">
+
+            ×
+
+        </button>
+
+        <span class="info-kicker">
+            VILLAGE RESIDENT
+        </span>
+
+        <h2 id="peopleName">
+            村落居民
+        </h2>
+
+        <p id="peopleDescription">
+            這位村民正在村落中悠閒散步。
+        </p>
+
+    </section>
+
+
+    <!-- =================================
+         11. 底部操作提示
+    ================================== -->
+
+    <div class="garden-tip" id="gardenTip">
+
+        拖曳旋轉・滾輪縮放・點擊建築查看介紹
+
+    </div>
+
+
+    <!-- =================================
+         12. 返回餐廳首頁
+    ================================== -->
+
+    <a
+        href="../index.html"
+        class="back-home-btn">
+
+        ← 返回和旬首頁
+
+    </a>
+
+
+    <!-- =================================
+         13. 載入 Three.js 場景
+    ================================== -->
+
+    <script type="module" src="./garden.js"></script>
+
+</body>
+
+</html>

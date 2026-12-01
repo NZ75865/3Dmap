@@ -1,0 +1,868 @@
+
+/* =========================================
+   WASHUN JAPANESE VILLAGE
+   garden.css
+   ========================================= */
+
+:root {
+    --green: #596b50;
+    --green-dark: #343f32;
+    --green-light: #91a27f;
+    --red: #a33b2f;
+    --gold: #b99a5b;
+    --cream: #f8f5ed;
+    --paper: #fffdf7;
+    --text: #343a2e;
+    --text-light: #756f69;
+    --border: #e4ddd2;
+    --shadow: 0 12px 40px rgba(40,45,35,.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    font-family: "Noto Serif TC", "Microsoft JhengHei", serif;
+}
+
+body {
+    background: #d9e4d4;
+    color: var(--text);
+}
+
+button, a {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+/* 3D 場景 */
+
+#garden-container {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 0;
+}
+
+#garden-container canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    outline: none;
+    touch-action: none;
+}
+
+#garden-container canvas:active {
+    cursor: grabbing;
+}
+
+/* 品牌標題 */
+
+.garden-title {
+    position: absolute;
+    top: 35px;
+    left: 40px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.garden-title span {
+    font-family: sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #7c765e;
+}
+
+.garden-title h1 {
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: 8px;
+    margin: 8px 0;
+}
+
+.garden-title p {
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+/* 村落資訊 */
+
+.garden-counter {
+    position: absolute;
+    right: 35px;
+    top: 35px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    text-align: right;
+    color: var(--green-dark);
+    pointer-events: none;
+}
+
+.garden-counter span {
+    font-family: sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.garden-counter strong {
+    font-size: 17px;
+    letter-spacing: 3px;
+}
+
+/* 場景控制 */
+
+.scene-controls {
+    position: absolute;
+    top: 135px;
+    right: 35px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.scene-btn {
+    padding: 11px 17px;
+    border: 1px solid rgba(185,154,91,.6);
+    background: rgba(255,253,247,.9);
+    color: var(--green-dark);
+    font-size: 12px;
+    letter-spacing: 1px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0,0,0,.08);
+    transition: .3s;
+}
+
+.scene-btn:hover {
+    background: var(--green-dark);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* 通用關閉按鈕 */
+
+.close-btn {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 27px;
+    line-height: 1;
+    transition: .3s;
+    z-index: 5;
+}
+
+.close-btn:hover {
+    color: var(--red);
+    transform: rotate(90deg);
+}
+
+/* 資訊標籤 */
+
+.info-kicker {
+    color: var(--red);
+    font-family: sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+/* 主要按鈕 */
+
+.primary-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 24px;
+    border: none;
+    background: var(--green-dark);
+    color: white;
+    font-size: 13px;
+    letter-spacing: 2px;
+    transition: .3s;
+}
+
+.primary-btn:hover {
+    background: var(--red);
+    transform: translateY(-2px);
+}
+
+.primary-btn[hidden] {
+    display: none !important;
+}
+
+/* 房屋資訊 */
+
+.info-panel,
+.people-panel {
+    position: absolute;
+    right: 35px;
+    bottom: 100px;
+    width: 310px;
+    max-height: 75vh;
+    overflow-y: auto;
+    padding: 28px;
+    background: rgba(255,253,247,.96);
+    border: 1px solid rgba(185,154,91,.6);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+    z-index: 15;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(15px);
+    transition: .3s;
+}
+
+.info-panel.active,
+.people-panel.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.info-panel h2,
+.people-panel h2 {
+    margin: 14px 0;
+    font-size: 25px;
+}
+
+.info-panel p,
+.people-panel p {
+    color: var(--text-light);
+    font-size: 14px;
+    line-height: 2;
+}
+
+.info-number {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--gold);
+    font-family: sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+/* 餐廳室內介面 */
+
+.interior-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    overflow-y: auto;
+    background:
+        linear-gradient(rgba(25,20,15,.35),rgba(25,20,15,.7)),
+        url("./images/restaurant-interior.jpg") center/cover,
+        #4b3829;
+    color: var(--text);
+}
+
+.interior-panel.active {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.interior-header {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 35px 45px;
+    background: rgba(255,253,247,.94);
+    border-bottom: 1px solid var(--gold);
+}
+
+.interior-header h2 {
+    margin: 12px 0;
+    font-size: 30px;
+    letter-spacing: 6px;
+}
+
+.interior-header p {
+    color: var(--text-light);
+    font-size: 13px;
+}
+
+.interior-content {
+    width: min(650px, 90%);
+    margin: 60px auto;
+    padding: 45px 35px;
+    text-align: center;
+    background: rgba(255,253,247,.94);
+    border: 1px solid var(--gold);
+    box-shadow: var(--shadow);
+}
+
+.interior-decoration {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.interior-decoration span {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    background: var(--green-dark);
+    color: white;
+    font-size: 30px;
+    border-radius: 50%;
+}
+
+.interior-content h3 {
+    font-size: 25px;
+    letter-spacing: 4px;
+    margin-bottom: 15px;
+}
+
+.interior-content p {
+    font-size: 14px;
+    line-height: 2;
+    color: var(--text-light);
+}
+
+.interior-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 40px;
+    background: rgba(35,29,22,.8);
+    color: white;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+/* 菜單視窗 */
+
+.menu-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: none;
+    padding: 35px 20px;
+    overflow-y: auto;
+    background: rgba(35,31,26,.88);
+    backdrop-filter: blur(8px);
+}
+
+.menu-modal.active {
+    display: block;
+}
+
+.menu-modal-content {
+    position: relative;
+    width: min(1000px, 95%);
+    margin: 0 auto;
+    padding: 40px;
+    background: var(--paper);
+    border: 1px solid var(--gold);
+    box-shadow: 0 20px 70px rgba(0,0,0,.3);
+}
+
+.menu-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.menu-heading h2 {
+    font-size: 32px;
+    letter-spacing: 8px;
+    margin: 12px 0;
+}
+
+.menu-heading p {
+    color: var(--text-light);
+    font-size: 13px;
+}
+
+/* 菜單分類 */
+
+.menu-tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.menu-tab {
+    padding: 10px 22px;
+    border: 1px solid #d8cbb7;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 13px;
+    transition: .3s;
+}
+
+.menu-tab:hover,
+.menu-tab.active {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+    color: white;
+}
+
+/* 菜單卡片 */
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 22px;
+}
+
+.menu-card {
+    display: flex;
+    gap: 18px;
+    padding: 16px;
+    background: #f8f5ed;
+    border: 1px solid #e8dfd1;
+    transition: .3s;
+}
+
+.menu-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,.08);
+}
+
+.menu-card img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.menu-card-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.menu-card h3 {
+    font-size: 17px;
+}
+
+.menu-card p {
+    color: var(--text-light);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.menu-price {
+    color: var(--red);
+    font-family: sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.menu-footer {
+    margin-top: 35px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+.menu-footer p {
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.menu-footer span {
+    display: block;
+    margin-top: 10px;
+    color: var(--text-light);
+    font-size: 11px;
+}
+
+/* 村落導覽 */
+
+.tour-panel {
+    position: absolute;
+    left: 30px;
+    top: 125px;
+    z-index: 10;
+    width: 190px;
+    padding: 18px;
+    background: rgba(255,253,247,.91);
+    border: 1px solid rgba(185,154,91,.55);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 25px rgba(0,0,0,.08);
+}
+
+.tour-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 15px;
+}
+
+.tour-heading span {
+    color: var(--red);
+    font-family: sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.tour-heading strong {
+    font-size: 17px;
+    letter-spacing: 3px;
+}
+
+.tour-btn,
+.tour-stop-btn {
+    width: 100%;
+    padding: 11px 8px;
+    margin-bottom: 7px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.6);
+    color: var(--green-dark);
+    text-align: left;
+    font-size: 12px;
+    transition: .25s;
+}
+
+.tour-btn:hover,
+.tour-btn.active {
+    background: var(--green-dark);
+    color: white;
+}
+
+.tour-stop-btn {
+    margin-top: 8px;
+    text-align: center;
+    background: #f4e9e4;
+    color: var(--red);
+}
+
+/* 季節選單 */
+
+.season-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(35,31,26,.65);
+    backdrop-filter: blur(8px);
+}
+
+.season-modal.active {
+    display: flex;
+}
+
+.season-content {
+    position: relative;
+    width: min(650px,95%);
+    padding: 45px 30px;
+    background: var(--paper);
+    border: 1px solid var(--gold);
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.season-content h2 {
+    margin: 15px 0 30px;
+    font-size: 25px;
+    letter-spacing: 5px;
+}
+
+.season-options {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+}
+
+.season-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 20px 8px;
+    border: 1px solid var(--border);
+    background: #f8f5ed;
+    color: var(--text);
+    font-size: 28px;
+    transition: .3s;
+}
+
+.season-option span {
+    font-size: 15px;
+}
+
+.season-option small {
+    color: var(--text-light);
+    font-family: sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.season-option:hover,
+.season-option.active {
+    background: var(--green-dark);
+    color: white;
+}
+
+.season-option:hover small,
+.season-option.active small {
+    color: #e0d5c0;
+}
+
+/* 底部提示 */
+
+.garden-tip {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    color: var(--green-dark);
+    font-size: 12px;
+    letter-spacing: 2px;
+    background: rgba(255,255,255,.8);
+    padding: 12px 24px;
+    border-radius: 30px;
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* 返回首頁 */
+
+.back-home-btn {
+    position: absolute;
+    left: 30px;
+    top: 30px;
+    z-index: 10;
+    display: inline-block;
+    padding: 10px 16px;
+    border: 1px solid rgba(185,154,91,.5);
+    background: rgba(255,253,247,.9);
+    color: var(--green-dark);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 1px;
+    backdrop-filter: blur(8px);
+    transition: .3s;
+}
+
+.back-home-btn:hover {
+    background: var(--green-dark);
+    color: white;
+}
+
+/* RWD 平板 */
+
+@media (max-width: 900px) {
+    .garden-title {
+        top: 25px;
+        left: 25px;
+    }
+
+    .garden-title h1 {
+        font-size: 27px;
+        letter-spacing: 5px;
+    }
+
+    .tour-panel {
+        left: 20px;
+        top: 120px;
+        width: 165px;
+    }
+
+    .scene-controls {
+        right: 20px;
+    }
+
+    .menu-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* RWD 手機 */
+
+@media (max-width: 600px) {
+    .garden-title {
+        top: 20px;
+        left: 15px;
+    }
+
+    .garden-title span {
+        font-size: 8px;
+        letter-spacing: 2px;
+    }
+
+    .garden-title h1 {
+        font-size: 22px;
+        letter-spacing: 4px;
+    }
+
+    .garden-title p {
+        font-size: 10px;
+    }
+
+    .garden-counter {
+        top: 20px;
+        right: 15px;
+    }
+
+    .garden-counter span {
+        font-size: 7px;
+        letter-spacing: 1px;
+    }
+
+    .garden-counter strong {
+        font-size: 12px;
+    }
+
+    .scene-controls {
+        top: 105px;
+        right: 12px;
+        gap: 6px;
+    }
+
+    .scene-btn {
+        padding: 9px 10px;
+        font-size: 10px;
+    }
+
+    .tour-panel {
+        top: auto;
+        left: 10px;
+        bottom: 75px;
+        width: 145px;
+        padding: 10px;
+    }
+
+    .tour-heading {
+        margin-bottom: 8px;
+    }
+
+    .tour-heading strong {
+        font-size: 14px;
+    }
+
+    .tour-btn,
+    .tour-stop-btn {
+        padding: 8px 5px;
+        font-size: 10px;
+        margin-bottom: 4px;
+    }
+
+    .garden-tip {
+        bottom: 15px;
+        width: max-content;
+        max-width: 90%;
+        padding: 9px 14px;
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .back-home-btn {
+        top: auto;
+        bottom: 15px;
+        left: 12px;
+        padding: 8px 10px;
+        font-size: 9px;
+    }
+
+    .info-panel,
+    .people-panel {
+        right: 10px;
+        bottom: 130px;
+        width: min(290px,calc(100% - 20px));
+        padding: 22px;
+    }
+
+    .season-options {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .season-content {
+        padding: 40px 20px 25px;
+    }
+
+    .interior-header {
+        padding: 30px 20px;
+    }
+
+    .interior-header h2 {
+        font-size: 22px;
+        letter-spacing: 3px;
+    }
+
+    .interior-content {
+        padding: 30px 20px;
+        margin: 35px auto;
+    }
+
+    .interior-footer {
+        padding: 15px;
+        font-size: 9px;
+    }
+
+    .menu-modal {
+        padding: 15px 5px;
+    }
+
+    .menu-modal-content {
+        padding: 35px 15px 20px;
+    }
+
+    .menu-heading h2 {
+        font-size: 25px;
+    }
+
+    .menu-card {
+        gap: 12px;
+        padding: 10px;
+    }
+
+    .menu-card img {
+        width: 95px;
+        height: 105px;
+    }
+
+    .menu-card h3 {
+        font-size: 14px;
+    }
+
+    .menu-card p {
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
