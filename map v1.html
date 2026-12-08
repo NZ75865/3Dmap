@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>水循環探索島｜互動 3D 教學地圖</title>
+<style>
+:root{--ink:#18384d;--muted:#668095;--blue:#087fa8;--cyan:#36b7d0;--glass:rgba(247,252,255,.91);--stroke:rgba(42,100,130,.17);--shadow:0 12px 36px rgba(21,58,78,.2)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,system-ui,"Noto Sans TC",sans-serif;color:var(--ink);background:#b9deeb}button{font:inherit;cursor:pointer;border:1px solid var(--stroke);border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.9);color:var(--ink);font-weight:700;box-shadow:0 3px 12px #143c5010;transition:.16s}button:hover{transform:translateY(-1px);border-color:#4aa6c4}button:disabled{opacity:.4;cursor:not-allowed;transform:none}.primary{background:#087fa8;color:white;border-color:#087fa8}.active{background:#087fa8;color:white;border-color:#087fa8}.quiet{background:rgba(255,255,255,.64)}#stage{position:fixed;inset:0}canvas{display:block}
+.glass{background:var(--glass);backdrop-filter:blur(15px);border:1px solid #ffffffb8;box-shadow:var(--shadow);border-radius:18px}
+.brand{position:fixed;z-index:4;left:16px;top:14px;padding:13px 17px;max-width:430px}.eyebrow{font-size:10px;letter-spacing:.15em;color:#3684a1;font-weight:900}.brand h1{font-size:20px;line-height:1.25;margin:4px 0}.brand p{font-size:11px;color:var(--muted);margin:0}
+.top-controls{position:fixed;z-index:5;right:16px;top:14px;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:55vw}.top-controls button{font-size:12px;padding:9px 11px}
+.tools{position:fixed;z-index:5;left:16px;top:112px;display:flex;flex-direction:column;gap:7px}.tools button{text-align:left;min-width:150px;background:rgba(248,252,255,.91);font-size:12px}.tools button span{display:inline-block;width:22px}
+.panel{position:fixed;z-index:6;right:16px;top:78px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 155px);overflow:auto;padding:17px 18px}.panel.hidden{display:none}.panel h2{font-size:19px;margin:3px 0 9px}.panel p{font-size:13px;line-height:1.65;color:#36586d;margin:8px 0}.small{font-size:10px;letter-spacing:.1em;color:#648397;font-weight:900}.evidence{margin:11px 0;padding:10px 12px;border-left:3px solid #38a9c8;background:#eaf6fa;border-radius:0 10px 10px 0;font-size:12px;line-height:1.6}.pill{display:inline-block;border-radius:30px;padding:4px 8px;background:#e7f4f8;color:#087fa8;font-size:10px;font-weight:800}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.progress-track{height:8px;background:#dcebf0;border-radius:10px;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#27a6c5,#5cba8d);border-radius:10px;transition:width .25s}.step-card{padding:11px;background:#edf7fa;border-radius:12px;margin:10px 0}.step-card strong{font-size:13px}.step-card p{margin:5px 0 0}.quiz-option{width:100%;text-align:left;margin:5px 0;background:#fff;font-size:13px}.quiz-option.correct{background:#dff5e7;border-color:#5ab77b;color:#176b3b}.quiz-option.wrong{background:#fff0e9;border-color:#e59a75;color:#93401e}.feedback{padding:10px;border-radius:11px;background:#edf5f8;font-size:12px;line-height:1.55;margin:8px 0}.atlas-item{display:flex;gap:10px;align-items:center;padding:9px;border:1px solid var(--stroke);border-radius:12px;margin:7px 0;background:#ffffffa8}.atlas-item button{margin-left:auto;white-space:nowrap;font-size:11px;padding:7px 9px}.atlas-icon{font-size:22px;width:30px;text-align:center}.atlas-item b{font-size:13px}.atlas-item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.bottom-info{position:fixed;z-index:4;left:16px;bottom:14px;padding:9px 12px;font-size:10px;color:#5c7889}.hint{position:fixed;z-index:3;bottom:15px;left:50%;transform:translateX(-50%);padding:8px 13px;border-radius:22px;background:#173d54d9;color:white;font-size:11px;white-space:nowrap}
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#d8edf4;font-weight:800;color:#17384d}
+@media(max-width:760px){.brand{left:9px;top:8px;padding:9px 12px;max-width:calc(100vw - 18px)}.brand h1{font-size:16px}.brand p{font-size:10px}.top-controls{left:9px;right:9px;top:74px;max-width:none;justify-content:flex-start;gap:5px}.top-controls button{font-size:10px;padding:7px 9px}.tools{top:119px;left:9px;gap:5px}.tools button{min-width:0;padding:8px 9px;font-size:10px}.panel{right:9px;top:166px;width:min(320px,calc(100vw - 18px));max-height:calc(100vh - 235px);padding:13px}.bottom-info{left:9px;bottom:8px}.hint{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div><div id="loading">正在建構水循環探索島…</div>
+<header class="brand glass"><div class="eyebrow">INTERACTIVE 3D LEARNING MAP</div><h1>水循環探索島</h1><p>追蹤水從海洋出發、形成降水，再回到海洋的旅程</p></header>
+<nav class="top-controls">
+ <button class="primary" id="startGuide">▶ 開始學習</button><button id="openQuiz">✦ 知識挑戰</button><button id="openAtlas">▦ 地標圖鑑</button><button id="openProgress">◴ 學習進度</button>
+ <button data-time="07" class="active">07:00</button><button data-time="13">13:00</button><button data-time="21">21:00</button><button id="resetCamera">重設視角</button>
+</nav>
+<nav class="tools">
+ <button data-layer="terrain" class="active"><span>⛰</span>地形模式</button>
+ <button data-layer="water"><span>💧</span>水循環模式</button>
+ <button data-layer="actors"><span>🚶</span>角色路線模式</button>
+ <button data-layer="relations"><span>↗</span>教材關係模式</button>
+</nav>
+<aside class="panel glass" id="panel">
+ <div class="small">LEARNING GUIDE / 學習導覽</div><h2>歡迎來到水循環探索島</h2>
+ <p>使用「開始學習」依序探索七個步驟。也可以點擊地標查看概念、教材原文及相連關係。</p>
+ <div class="evidence"><b>教材核心：</b>太陽加熱海面，部分海水蒸發成水蒸氣；水蒸氣上升、冷卻、凝結形成雲，之後降水，部分雨水匯入河川並回到海洋。</div>
+ <p>拖曳旋轉 · 滾輪縮放 · 點擊地標互動</p>
+</aside>
+<div class="bottom-info glass" id="status">探索進度 0/7 · 完成 0%</div><div class="hint">拖曳旋轉　·　滾輪縮放　·　點擊地標互動</div>
+<script>
+// 載入監測：若 3D 模組或初始化失敗，不讓畫面永遠停在載入提示。
+(function(){
+  const overlay=document.getElementById('loading');
+  let ready=false;
+  window.__watercycleReady=()=>{ready=true;};
+  function showError(reason){
+    if(ready||!overlay||overlay.dataset.failed==='1') return;
+    overlay.dataset.failed='1';
+    overlay.innerHTML='<div style="max-width:560px;padding:28px;text-align:center;line-height:1.7"><div style="font-size:42px">🌧️</div><div style="font-size:21px;margin:8px 0">探索島載入失敗</div><div style="font-size:14px;font-weight:500;margin:10px 0">3D 模組可能無法從網路載入，或瀏覽器發生初始化錯誤。</div><div style="font-size:12px;font-weight:500;color:#557184;margin:12px 0">'+String(reason||'載入逾時').replace(/[<>&]/g,'')+'</div><div style="font-size:13px;font-weight:500;margin:12px 0">請確認網路連線，使用 Chrome 或 Edge，然後重新整理。若仍無法載入，請將此畫面截圖回傳。</div><button onclick="location.reload()" style="margin-top:8px;background:#087fa8;color:white;padding:11px 18px;border:0;border-radius:10px">重新載入</button></div>';
+  }
+  window.addEventListener('error',function(e){showError(e.message||'JavaScript 或 3D 模組載入錯誤');},true);
+  window.addEventListener('unhandledrejection',function(e){showError(e.reason&&e.reason.message||'模組載入遭拒');});
+  setTimeout(()=>{if(!ready)showError('載入超過 15 秒，可能是 CDN 連線受阻。');},15000);
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const stage=$('#stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0xb9dce9);scene.fog=new THREE.Fog(0xb9dce9,25,60);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,120);let target=new THREE.Vector3(0,2.2,0),yaw=-.72,pitch=.78,dist=23;
+function cameraUpdate(){camera.position.set(target.x+dist*Math.sin(yaw)*Math.cos(pitch),target.y+dist*Math.sin(pitch),target.z+dist*Math.cos(yaw)*Math.cos(pitch));camera.lookAt(target)}cameraUpdate();
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;stage.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f8ff,0x688a73,2));const sunLight=new THREE.DirectionalLight(0xfff0d2,2.6);sunLight.position.set(-9,18,10);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);scene.add(sunLight);
+const mat=(c,rough=1)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,flatShading:true});
+const M={grass:mat(0x8fbd83),hill:mat(0x6da77a),sand:mat(0xe8d39a),rock:mat(0x879eaa),rockD:mat(0x627f91),ocean:mat(0x168eb8,.55),water:mat(0x43c1d5,.45),cloud:mat(0xf8fcff),sun:mat(0xffc447),ray:mat(0xffdf77),rain:mat(0x56bde7),wood:mat(0x9a7048)};
+const terrainGroup=new THREE.Group(),waterGroup=new THREE.Group(),relationGroup=new THREE.Group(),actorGroup=new THREE.Group(),particleGroup=new THREE.Group();scene.add(terrainGroup,waterGroup,relationGroup,actorGroup,particleGroup);
+function addMesh(g,m){g.add(m);m.castShadow=true;m.receiveShadow=true;return m}
+function ico(g,x,y,z,r,m,d=1){const o=new THREE.Mesh(new THREE.IcosahedronGeometry(r,d),m);o.position.set(x,y,z);return addMesh(g,o)}
+function cone(g,x,y,z,r,h,m,n=5){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,n),m);o.position.set(x,y,z);return addMesh(g,o)}
+function box(g,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);return addMesh(g,o)}
+const island=new THREE.Mesh(new THREE.CircleGeometry(11,9),M.grass);island.rotation.x=-Math.PI/2;island.scale.set(1.15,1,.82);island.position.y=-.12;terrainGroup.add(island);
+const sea=new THREE.Mesh(new THREE.CircleGeometry(8.4,10),M.ocean);sea.rotation.x=-Math.PI/2;sea.scale.set(1.18,1,.76);sea.position.set(-5,-.02,1.2);waterGroup.add(sea);
+const shore=new THREE.Mesh(new THREE.RingGeometry(7.9,8.35,10),M.sand);shore.rotation.x=-Math.PI/2;shore.scale.set(1.18,1,.76);shore.position.set(-5,.015,1.2);terrainGroup.add(shore);
+for(let i=0;i<7;i++){let x=-1.8+i*.78,z=-3.3+(i%2)*.65,h=2.3+(i%3)*.65;cone(terrainGroup,x,h/2-.05,z,1.15,h,M.rock,5);cone(terrainGroup,x,h*.72,z,.67,h*.55,M.rockD,5);ico(terrainGroup,x-.25,h*.9,z-.28,.42,M.cloud,0)}
+for(const [x,z,s] of [[1.5,3,1.4],[4,1.7,1.8],[3.7,-2,1.3],[-1,4,1.2]]){let h=ico(terrainGroup,x,.45,z,s,M.hill);h.scale.y=.42}
+const riverCurve=new THREE.CatmullRomCurve3([[3.8,.18,2.5],[2.9,.18,3.5],[1.8,.18,3.8],[.5,.18,3.1],[-.8,.18,2.4],[-2.2,.18,2.6],[-3.3,.18,2.2]].map(p=>new THREE.Vector3(...p)));
+addMesh(waterGroup,new THREE.Mesh(new THREE.TubeGeometry(riverCurve,64,.23,7,false),M.water));
+for(let i=0;i<7;i++){let p=riverCurve.getPoint(i/7);box(waterGroup,p.x,.38,p.z,.35,.025,.07,mat(0xc7f6f4))}
+const sunGroup=new THREE.Group();sunGroup.position.set(-6.2,8.3,-3.2);waterGroup.add(sunGroup);ico(sunGroup,0,0,0,1.05,M.sun);for(let i=0;i<10;i++){let a=i*Math.PI/5,r=box(sunGroup,Math.cos(a)*1.45,Math.sin(a)*1.45,0,.13,.48,.12,M.ray);r.rotation.z=-a}
+const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(1.35,12,8),new THREE.MeshBasicMaterial({color:0xffd66b,transparent:true,opacity:.13}));sunGroup.add(sunGlow);
+const cloudGroup=new THREE.Group();cloudGroup.position.set(.2,7.1,-1.6);waterGroup.add(cloudGroup);for(const [x,y,z,s] of [[0,0,0,1],[.9,.1,0,.78],[-.85,.05,.05,.7],[.35,.52,0,.68],[-.35,.45,.1,.7]])ico(cloudGroup,x,y,z,s,M.cloud);
+const rainGroup=new THREE.Group();rainGroup.position.set(3.2,5.2,.5);waterGroup.add(rainGroup);for(let i=0;i<13;i++){let d=cone(rainGroup,(i%5-2)*.34,-(i%4)*.48,Math.floor(i/5)*.22,.075,.27,M.rain);d.rotation.x=Math.PI}
+const hut=new THREE.Group();box(hut,0,.55,0,1.1,1,.9,M.sand);cone(hut,0,1.35,0,.9,.75,mat(0xb86f52),4);hut.position.set(-7,.1,4);terrainGroup.add(hut);for(let i=0;i<4;i++)box(terrainGroup,-7,.18+i*.02,2.8-i*.55,1.2,.12,.38,M.wood);
+// labels as canvas sprites
+function label(text){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(250,254,255,.94)';x.strokeStyle='rgba(37,86,119,.2)';x.lineWidth=5;x.beginPath();x.roundRect(8,8,496,112,24);x.fill();x.stroke();x.font='bold 46px system-ui';x.fillStyle='#173b50';x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,66);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(3.2,.8,1);return s}
+const nodeData=[
+{id:'sun',name:'太陽',icon:'☀️',pos:[-6.2,8.3,-3.2],desc:'太陽提供熱能，加熱海面，是教材描述的水循環起始作用。',evidence:'太陽加熱海面',prev:'—',next:'海洋',group:sunGroup},
+{id:'ocean',name:'海洋',icon:'🌊',pos:[-5,1,1.2],group:null,desc:'海洋是海水蒸發的位置。教材指出，只有部分海水蒸發成水蒸氣。',evidence:'部分海水蒸發成水蒸氣',prev:'太陽、河川',next:'水蒸氣',group:waterGroup,own:false},
+{id:'vapor',name:'水蒸氣',icon:'💨',pos:[-3.7,4.5,-.3],desc:'海水蒸發後形成水蒸氣。水蒸氣會上升，接著冷卻並凝結成小水滴。',evidence:'部分海水蒸發成水蒸氣；水蒸氣上升冷卻後凝結成小水滴',prev:'海洋',next:'雲',group:null},
+{id:'cloud',name:'雲',icon:'☁️',pos:[.2,7.1,-1.6],desc:'水蒸氣上升冷卻後凝結成小水滴，形成雲。',evidence:'凝結成小水滴，形成雲',prev:'水蒸氣',next:'降雨',group:cloudGroup,own:false},
+{id:'rain',name:'降雨',icon:'🌧️',pos:[3.2,5.2,.5],desc:'雲中的水滴增大後，以降水形式落到地面。',evidence:'雲中的水滴增大後以降水形式落地',prev:'雲',next:'地面雨水',group:rainGroup,own:false},
+{id:'ground',name:'地面雨水',icon:'💧',pos:[3.5,.65,2],desc:'降水落地後，部分雨水匯入河川。地面雨水是教材流程中的過渡節點。',evidence:'以降水形式落地，部分雨水匯入河川',prev:'降雨',next:'河川',group:null},
+{id:'river',name:'河川',icon:'🏞️',pos:[-.1,.7,3.3],desc:'部分雨水匯入河川，河川再把水帶回海洋。',evidence:'部分雨水匯入河川；河川把水帶回海洋',prev:'地面雨水',next:'海洋',group:null}
+];
+const nodes={};
+for(const d of nodeData){let anchor=new THREE.Group();anchor.position.set(...d.pos);if(d.group===sunGroup||d.group===cloudGroup||d.group===rainGroup){/* existing visible landmark group */}else if(d.id==='ocean'){ico(anchor,0,.25,0,1.05,mat(0x43b8cd));waterGroup.add(anchor)}else if(d.id==='vapor'){for(let i=0;i<4;i++)ico(anchor,(i-1.5)*.36,i*.27,Math.sin(i)*.18,.25,mat(0x9ce8ef),0);waterGroup.add(anchor)}else if(d.id==='ground'){ico(anchor,0,0,0,.35,mat(0x50b9df),0);waterGroup.add(anchor)}else if(d.id==='river'){ico(anchor,0,.2,0,.58,mat(0x35b9d0),1);waterGroup.add(anchor)}
+ const visibleGroup=d.group||anchor;if(d.group===sunGroup||d.group===cloudGroup||d.group===rainGroup){/* labels added to existing group */}const tag=label(d.name);tag.position.set(0,1.48,0);visibleGroup.add(tag);
+ const hit=new THREE.Mesh(new THREE.SphereGeometry(d.id==='sun'||d.id==='cloud'?1.35:.9,12,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.set(...d.pos);hit.userData.nodeId=d.id;scene.add(hit);
+ nodes[d.id]={...d,position:new THREE.Vector3(...d.pos),hit,visual:visibleGroup,tag,anchor};}
+const relations=[
+['R1','sun','ocean','加熱','太陽加熱海面',0xf0a52e],
+['R2','ocean','vapor','蒸發','部分海水蒸發成水蒸氣',0x20a9d2],
+['R3','vapor','cloud','上升・冷卻・凝結','水蒸氣上升冷卻後凝結成小水滴，形成雲',0x20a9d2],
+['R4','cloud','rain','降水','雲中的水滴增大後以降水形式落地',0x20a9d2],
+['R5','ground','river','匯入','部分雨水匯入河川',0x20a9d2],
+['R6','river','ocean','帶回','河川把水帶回海洋',0x20a9d2]];
+const arrows=[];
+function makeLabel(text){const s=label(text);s.scale.set(2.35,.58,1);return s}
+for(const [id,from,to,verb,evidence,color] of relations){const a=nodes[from].position,b=nodes[to].position,dir=b.clone().sub(a).normalize(),start=a.clone().addScaledVector(dir,.85),end=b.clone().addScaledVector(dir,-.95);const len=start.distanceTo(end);const obj=new THREE.ArrowHelper(dir,start,len,color,.48,.25);relationGroup.add(obj);const tag=makeLabel(verb);tag.position.copy(start.clone().lerp(end,.53));tag.position.y+=.45;relationGroup.add(tag);arrows.push({id,from,to,verb,evidence,obj,tag,color})}
+// Curved paths used by animated water droplets; particles travel only along these paths
+function curve(points){return new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)))}
+const paths={
+evap:curve([[-5,0.5,1.2],[-4.8,1.8,.9],[-4.5,3.2,.2],[-3.7,4.5,-.3]]),
+cloud:curve([[-3.7,4.5,-.3],[-2.5,5.7,-.8],[-1.2,6.5,-1.2],[.2,7.1,-1.6]]),
+rain:curve([[.5,6.7,-1.4],[1.6,5.7,-.8],[2.5,4.2,.1],[3.5,2.4,1.5],[3.5,.65,2]]),
+runoff:curve([[3.5,.65,2],[2.8,.55,3],[1.7,.42,3.6],[.2,.3,3.2],[-.1,.7,3.3]]),
+return:curve([[-.1,.7,3.3],[-1.6,.45,2.8],[-3.2,.3,2.1],[-4.5,.25,1.5],[-5,.35,1.2]])
+};
+const dropMat=new THREE.MeshStandardMaterial({color:0x74e1f1,roughness:.3,metalness:.05,emissive:0x12505c});
+const particles=[];
+function spawn(pathName,count,size=.105){const c=paths[pathName];for(let i=0;i<count;i++){const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(size*(.7+Math.random()*.7),1),dropMat);particleGroup.add(mesh);particles.push({mesh,path:c,offset:i/count,speed:.045+Math.random()*.025,kind:pathName});}}
+spawn('evap',12,.12);spawn('cloud',10,.095);spawn('rain',15,.09);spawn('runoff',8,.09);spawn('return',9,.09);
+// Condensation orbit droplets gather and hover around cloud
+const condensate=[];for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.075,1),new THREE.MeshStandardMaterial({color:0xb8eff4,emissive:0x28616a,transparent:true,opacity:.9}));particleGroup.add(m);condensate.push({mesh:m,phase:i/18*Math.PI*2,r:.45+(i%3)*.2})}
+// moon and stars, hidden except night
+const nightGroup=new THREE.Group();scene.add(nightGroup);const moon=ico(nightGroup,6.8,9,-4,.72,mat(0xf0f3d2),1);for(let i=0;i<35;i++){const a=new THREE.Mesh(new THREE.SphereGeometry(.045,5,4),new THREE.MeshBasicMaterial({color:0xffffff}));a.position.set(-9+Math.random()*18,5+Math.random()*8,-6+Math.random()*12);nightGroup.add(a)}
+// People and route groups
+function person(color,hat){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,.6,5),mat(color));body.position.y=.62;g.add(body);ico(g,0,1.08,0,.22,mat(0xf0bd91),1);cone(g,0,1.34,0,.24,.16,mat(hat),5);const l1=box(g,-.1,.19,0,.12,.38,.13,mat(0x40566c)),l2=box(g,.1,.19,0,.12,.38,.13,mat(0x40566c)),a1=box(g,-.25,.68,0,.11,.36,.11,mat(color)),a2=box(g,.25,.68,0,.11,.36,.11,mat(color));return {g,legs:[l1,l2],arms:[a1,a2]}}
+const routeDefs={
+'07':[{name:'早晨觀察員',color:0x287da0,hat:0xffd166,pts:[[-7,.15,4],[-6,.15,2],[-5,.15,.2],[-3.8,.15,-.2]]}],
+'13':[{name:'雲雨研究員',color:0x3e936e,hat:0xffd166,pts:[[-6,.15,2],[-3.5,.15,0],[.2,.15,-1],[3,.15,.5]]},{name:'地表巡測員',color:0xd27b45,hat:0xe9f2f4,pts:[[4,.15,3],[2,.15,3.6],[-.2,.15,3.3],[-2.5,.15,2.5]]}],
+'21':[{name:'夜間巡查員',color:0x596fbb,hat:0xc9d7ff,pts:[[3.8,.15,2.8],[2,.15,3.6],[-.2,.15,3.2],[-2.6,.15,2.4],[-5,.15,1.4]]}]};
+let actors=[],currentTime='07';
+function clearActors(){actors.forEach(a=>{actorGroup.remove(a.person.g);actorGroup.remove(a.line)});actors=[]}
+function setTime(t){currentTime=t;clearActors();for(const def of routeDefs[t]){const p=person(def.color,def.hat);actorGroup.add(p.g);const c=curve(def.pts),line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(55)),new THREE.LineDashedMaterial({color:0x398b72,dashSize:.25,gapSize:.15}));line.computeLineDistances();actorGroup.add(line);actors.push({person:p,path:c,progress:Math.random()*.7,speed:.035})}
+ $$('#'+'dummy');$$('[data-time]').forEach(b=>b.classList.toggle('active',b.dataset.time===t));
+ const cfg={ '07':{bg:0xf0c99c,fog:0xf0c99c,light:2.05,desc:'日出暖色與柔和晨光。早晨觀察員沿海岸前往觀察平台。'},'13':{bg:0x83c9e4,fog:0x83c9e4,light:3.0,desc:'明亮天空與較強日照。研究員巡視雲雨區，巡測員沿地表河川移動。'},'21':{bg:0x142b50,fog:0x142b50,light:.65,desc:'深藍夜空、月亮與星點亮起。夜間巡查員沿河川與海岸巡查。'}}[t];
+ scene.background.set(cfg.bg);scene.fog.color.set(cfg.fog);sunLight.intensity=cfg.light;sunLight.color.set(t==='21'?0x9bb9ef:0xfff0d2);sunGroup.visible=t!=='21';nightGroup.visible=t==='21';
+ if(panelMode==='time')showTimePanel(cfg.desc); }
+function showTimePanel(desc){$('#panel').classList.remove('hidden');$('#panel').innerHTML=`<div class="small">TIME & ACTIVITY / 時段活動</div><h2>${currentTime}:00 ${currentTime==='07'?'早晨':currentTime==='13'?'白天':'夜間'}</h2><p>${desc}</p><div class="evidence"><b>場景設計：</b>人物與路線是輔助學習情境，不是教材所述的水循環科學事實。</div>`}
+let panelMode='home';setTime('07');
+function highlight(id,arrowIds=null){for(const [key,n] of Object.entries(nodes)){const chosen=key===id;n.visual.traverse(o=>{if(o.material&&o.material.emissive){o.material.emissive.set(chosen?0x254e19:0x000000);o.material.emissiveIntensity=chosen?.5:0}});n.tag.material.opacity=chosen?1:.65;n.tag.scale.set(chosen?3.7:3.2,chosen?.95:.8,1)}
+ for(const a of arrows){const active=arrowIds?arrowIds.includes(a.id):(a.from===id||a.to===id);a.obj.setColor(active?0xffaa28:a.color);a.obj.line.material.transparent=true;a.obj.line.material.opacity=active?1:.22;a.obj.cone.material.transparent=true;a.obj.cone.material.opacity=active?1:.22;a.tag.material.opacity=active?1:.22;a.tag.scale.set(active?2.65:2.35,active?.72:.58,1)}}
+function moveCamera(id){const n=nodes[id],p=n.position;const offset=new THREE.Vector3(7,5,8);const desired=p.clone().add(offset);const startPos=camera.position.clone(),startTarget=target.clone(),endTarget=p.clone();const endPos=desired;const t0=performance.now(),duration=850;function step(now){const k=Math.min(1,(now-t0)/duration),e=k*k*(3-2*k);camera.position.lerpVectors(startPos,endPos,e);target.lerpVectors(startTarget,endTarget,e);camera.lookAt(target);if(k<1)requestAnimationFrame(step);else{const d=camera.position.clone().sub(target);dist=d.length();yaw=Math.atan2(d.x,d.z);pitch=Math.asin(d.y/dist)}}requestAnimationFrame(step)}
+const explored=new Set(JSON.parse(localStorage.getItem('watercycle_explored')||'[]'));let guideDone=localStorage.getItem('watercycle_guide')==='1',quizBest=Number(localStorage.getItem('watercycle_quiz')||0);
+function saveProgress(){localStorage.setItem('watercycle_explored',JSON.stringify([...explored]));$('#status').textContent=`探索進度 ${explored.size}/7 · 完成 ${Math.round((explored.size/7)*100)}%`}
+saveProgress();
+function selectNode(id){explored.add(id);saveProgress();const n=nodes[id];highlight(id);moveCamera(id);panelMode='node';$('#panel').classList.remove('hidden');const connected=relations.filter(r=>r[1]===id||r[2]===id);$('#panel').innerHTML=`<div class="small">LANDMARK / 教材地標</div><h2>${n.icon} ${n.name}</h2><p>${n.desc}</p><div class="evidence"><b>教材原文</b><br>「${n.evidence}」</div><p><b>前一概念：</b>${n.prev}<br><b>後續概念：</b>${n.next}</p><div class="small">相連關係</div>${connected.map(r=>`<div class="step-card"><strong>${nodes[r[1]].name} → ${r[3]} → ${nodes[r[2]].name}</strong><p>教材依據：「${r[4]}」</p></div>`).join('')}`}
+// Quiz bank strictly based on supplied learning text
+const questions=[
+['太陽在教材描述的水循環中做什麼？',['加熱海面','讓河川變深','把雲推向陸地','讓雨水消失'],0,'教材指出「太陽加熱海面」。'],
+['海水受熱後，部分海水會如何變化？',['凝結成冰','蒸發成水蒸氣','直接變成雲','流入地下'],1,'教材指出部分海水蒸發成水蒸氣。'],
+['水蒸氣接下來會往哪個方向移動？',['向下沉入海底','沿河川流動','上升','停留在海面'],2,'教材明確描述水蒸氣上升。'],
+['水蒸氣上升後，教材描述它會先怎麼變化？',['冷卻','燃燒','結冰成岩石','變成河川'],0,'水蒸氣上升冷卻後，才會凝結成小水滴。'],
+['雲是如何形成的？',['海水直接堆積','水蒸氣冷卻後凝結成小水滴','河川蒸發成泥土','雨滴聚成山'],1,'教材指出水蒸氣冷卻後凝結成小水滴，形成雲。'],
+['雲中的水滴增大後，會以什麼形式落地？',['蒸發','風','降水','日照'],2,'教材指出雲中的水滴增大後以降水形式落地。'],
+['落地後，部分雨水會流向哪裡？',['匯入河川','變成太陽','回到雲中','變成岩石'],0,'教材指出部分雨水匯入河川。'],
+['河川在教材所述流程中的作用是什麼？',['加熱海面','形成太陽','把水帶回海洋','讓雲凝結'],2,'教材最後指出河川把水帶回海洋。']
+];
+let quizIndex=0,quizScore=0,answered=false,quizFinished=false;
+function openQuiz(){panelMode='quiz';quizIndex=0;quizScore=0;answered=false;quizFinished=false;renderQuiz();$('#panel').classList.remove('hidden')}
+function renderQuiz(){const p=$('#panel');if(quizFinished){p.innerHTML=`<div class="small">KNOWLEDGE CHALLENGE / 挑戰完成</div><h2>🎉 測驗完成</h2><p>本次答對 <b>${quizScore} / ${questions.length}</b> 題（${Math.round(quizScore/questions.length*100)} 分）。</p><div class="evidence">最高紀錄：${Math.max(quizBest,quizScore)} / ${questions.length}</div><button class="primary" id="retryQuiz">重新挑戰</button>`;$('#retryQuiz').onclick=openQuiz;quizBest=Math.max(quizBest,quizScore);localStorage.setItem('watercycle_quiz',String(quizBest));return}
+ const q=questions[quizIndex];p.innerHTML=`<div class="small">KNOWLEDGE CHALLENGE / 知識挑戰</div><h2>第 ${quizIndex+1} / ${questions.length} 題</h2><div class="progress-track"><div class="progress-fill" style="width:${(quizIndex/questions.length)*100}%"></div></div><p><b>${q[0]}</b></p><div id="options">${q[1].map((o,i)=>`<button class="quiz-option" data-answer="${i}" ${answered?'disabled':''}>${'ABCD'[i]}. ${o}</button>`).join('')}</div><div id="feedback"></div><div class="row"><button id="quizExit" class="quiet">關閉</button><button id="quizNext" class="primary" ${answered?'':'disabled'}>${quizIndex===7?'看結果':'下一題'}</button></div>`;$$('[data-answer]').forEach(b=>b.onclick=()=>answerQuiz(Number(b.dataset.answer)));$('#quizExit').onclick=()=>{$('#panel').classList.add('hidden')};$('#quizNext').onclick=()=>{if(!answered)return;if(quizIndex===7){quizFinished=true;renderQuiz()}else{quizIndex++;answered=false;renderQuiz()}}}
+function answerQuiz(i){if(answered)return;answered=true;const q=questions[quizIndex],ok=i===q[2];if(ok)quizScore++;$$('[data-answer]').forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add('correct');if(j===i&&!ok)b.classList.add('wrong')});$('#feedback').innerHTML=`<div class="feedback" style="background:${ok?'#e1f5e8':'#fff1e9'};color:${ok?'#176b3b':'#8b492b'}"><b>${ok?'答對了！':'再想一想！'}</b><br>${q[3]}</div>`;$('#quizNext').disabled=false}
+function openAtlas(){panelMode='atlas';$('#panel').classList.remove('hidden');$('#panel').innerHTML=`<div class="small">LANDMARK ATLAS / 地標圖鑑</div><h2>七個水循環地標</h2><p>選擇「定位」可將鏡頭移至場景中的地標。</p>${nodeData.map(n=>`<div class="atlas-item"><span class="atlas-icon">${n.icon}</span><div><b>${n.name}</b><small>位置：${n.pos.map(v=>v.toFixed(1)).join(', ')}</small></div><button data-atlas="${n.id}">定位</button></div>`).join('')}`;$$('[data-atlas]').forEach(b=>b.onclick=()=>{selectNode(b.dataset.atlas)})}
+function openProgress(){panelMode='progress';$('#panel').classList.remove('hidden');const pct=Math.round(explored.size/7*100);$('#panel').innerHTML=`<div class="small">LEARNING RECORD / 學習紀錄</div><h2>你的學習進度</h2><p>地標探索：<b>${explored.size}/7</b></p><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><p>整體探索完成度：<b>${pct}%</b></p><div class="step-card"><strong>流程導覽</strong><p>${guideDone?'已完成七步流程導覽':'尚未完成流程導覽'}</p></div><div class="step-card"><strong>知識挑戰</strong><p>最高答對：${quizBest}/8</p></div><p class="small">已探索地標</p><p>${nodeData.filter(n=>explored.has(n.id)).map(n=>n.icon+n.name).join('、')||'尚未探索'}</p><button class="primary" id="resetProgress">重新開始學習</button>`;$('#resetProgress').onclick=()=>{if(!confirm('確定清除探索、導覽與測驗紀錄？'))return;explored.clear();guideDone=false;quizBest=0;localStorage.removeItem('watercycle_explored');localStorage.removeItem('watercycle_guide');localStorage.removeItem('watercycle_quiz');saveProgress();openProgress()}}
+const steps=[
+{id:'sun',title:'第一步：太陽加熱海面',detail:'太陽提供熱能，照射並加熱海面。這是教材所描述水循環流程的起點。',evidence:'太陽加熱海面',arrows:['R1']},
+{id:'ocean',title:'第二步：海水蒸發形成水蒸氣',detail:'海水受熱後，部分海水蒸發，從液態海水轉變成水蒸氣。',evidence:'部分海水蒸發成水蒸氣',arrows:['R2']},
+{id:'vapor',title:'第三步：水蒸氣上升',detail:'蒸發形成的水蒸氣向上移動，接續進入冷卻與凝結的過程。',evidence:'水蒸氣上升冷卻後凝結成小水滴',arrows:['R3']},
+{id:'cloud',title:'第四步：冷卻凝結形成雲',detail:'水蒸氣上升冷卻後，凝結成小水滴，這些小水滴形成雲。',evidence:'水蒸氣上升冷卻後凝結成小水滴，形成雲',arrows:['R3']},
+{id:'rain',title:'第五步：水滴增大並形成降水',detail:'雲中的水滴增大後，以降水形式落到地面。',evidence:'雲中的水滴增大後以降水形式落地',arrows:['R4']},
+{id:'ground',title:'第六步：部分雨水匯入河川',detail:'降水落地後，部分雨水會匯集並流入河川。',evidence:'部分雨水匯入河川',arrows:['R5']},
+{id:'river',title:'第七步：河川將水帶回海洋',detail:'河川把水帶回海洋，完成教材描述的水循環路徑。',evidence:'河川把水帶回海洋',arrows:['R6']}
+];
+let guideIndex=0,guideTimer=null,guidePaused=false;
+function stopGuide(){if(guideTimer)clearInterval(guideTimer);guideTimer=null;guidePaused=true}
+function showStep(){const s=steps[guideIndex];explored.add(s.id);saveProgress();highlight(s.id,s.arrows);moveCamera(s.id);panelMode='guide';$('#panel').classList.remove('hidden');$('#panel').innerHTML=`<div class="small">WATER CYCLE JOURNEY / 水循環流程導覽</div><h2>${s.title}</h2><div class="progress-track"><div class="progress-fill" style="width:${(guideIndex+1)/7*100}%"></div></div><p>${s.detail}</p><div class="evidence"><b>教材原文證據</b><br>「${s.evidence}」</div><p class="small">步驟 ${guideIndex+1} / 7</p><div class="row"><button id="prevStep" ${guideIndex===0?'disabled':''}>← 上一步</button><button id="pauseGuide">${guidePaused?'▶ 繼續':'Ⅱ 暫停'}</button><button class="primary" id="nextStep">${guideIndex===6?'完成':'下一步 →'}</button></div><p style="font-size:10px;color:#6a8291">自動導覽每 6 秒前進一步；也可使用上一個、下一個手動控制。</p>`;$('#prevStep').onclick=()=>{stopGuide();guideIndex=Math.max(0,guideIndex-1);showStep()};$('#nextStep').onclick=()=>{stopGuide();nextGuide()};$('#pauseGuide').onclick=()=>{if(guidePaused){guidePaused=false;startGuideTimer();showStep()}else{stopGuide();showStep()}}}
+function nextGuide(){if(guideIndex<6){guideIndex++;showStep()}else{stopGuide();guideDone=true;localStorage.setItem('watercycle_guide','1');$('#panel').innerHTML=`<div class="small">JOURNEY COMPLETE / 導覽完成</div><h2>🎉 水循環旅程完成！</h2><p>你已經走過太陽加熱、蒸發、水蒸氣上升、凝結成雲、降水、雨水匯入河川，以及河川回到海洋的七個步驟。</p><div class="evidence">教材證據：「河川把水帶回海洋。」</div><div class="row"><button id="replayGuide" class="primary">↻ 重新播放</button><button id="guideQuiz">知識挑戰</button></div>`;$('#replayGuide').onclick=()=>beginGuide(true);$('#guideQuiz').onclick=openQuiz}}
+function startGuideTimer(){if(guideTimer)clearInterval(guideTimer);guideTimer=setInterval(()=>{if(!guidePaused){if(guideIndex<6){guideIndex++;showStep()}else nextGuide()}},6000)}
+function beginGuide(replay=false){stopGuide();guideIndex=0;guidePaused=false;showStep();startGuideTimer()}
+$('#startGuide').onclick=()=>beginGuide();$('#openQuiz').onclick=openQuiz;$('#openAtlas').onclick=openAtlas;$('#openProgress').onclick=openProgress;
+$$('[data-time]').forEach(b=>b.onclick=()=>{panelMode='time';setTime(b.dataset.time);showTimePanel(({"07":'日出暖色與柔和晨光。早晨觀察員沿海岸前往觀察平台。',"13":'明亮天空與較強日照。研究員巡視雲雨區，巡測員沿地表河川移動。',"21":'深藍夜空、月亮與星點亮起。夜間巡查員沿河川與海岸巡查。'})[b.dataset.time])});
+let layer='terrain';function setLayer(name){layer=name;$$('[data-layer]').forEach(b=>b.classList.toggle('active',b.dataset.layer===name));terrainGroup.visible=name==='terrain'||name==='water'||name==='actors';waterGroup.visible=true;particleGroup.visible=name==='water'||name==='terrain';actorGroup.visible=name==='actors'||name==='terrain';relationGroup.visible=name==='relations'||name==='water'||name==='terrain';if(name==='relations'){for(const a of arrows){a.obj.line.material.opacity=.95;a.obj.cone.material.opacity=.95;a.tag.material.opacity=1}}}
+$$('[data-layer]').forEach(b=>b.onclick=()=>setLayer(b.dataset.layer));
+$('#resetCamera').onclick=()=>{target.set(0,2.2,0);yaw=-.72;pitch=.78;dist=23;cameraUpdate()};
+let pointerDown=null,dragging=false;renderer.domElement.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY};dragging=false;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!pointerDown)return;const dx=e.clientX-pointerDown.x,dy=e.clientY-pointerDown.y;if(Math.abs(dx)+Math.abs(dy)>3)dragging=true;if(dragging){yaw-=dx*.006;pitch=Math.max(.18,Math.min(1.42,pitch+dy*.005));pointerDown={x:e.clientX,y:e.clientY};cameraUpdate()}});
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();renderer.domElement.addEventListener('pointerup',e=>{if(pointerDown&&!dragging){const r=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=-(e.clientY-r.top)/r.height*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(Object.values(nodes).map(n=>n.hit));if(hits.length)selectNode(hits[0].object.userData.nodeId)}pointerDown=null;dragging=false});
+renderer.domElement.addEventListener('wheel',e=>{dist=Math.max(10,Math.min(38,dist+e.deltaY*.018));cameraUpdate()},{passive:true});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();particles.forEach(p=>{const u=(t*p.speed+p.offset)%1;p.mesh.position.copy(p.path.getPointAt(u))});condensate.forEach(o=>{const a=o.phase+t*.38;o.mesh.position.set(.2+Math.cos(a)*o.r,7.1+Math.sin(a*1.3)*.3,-1.6+Math.sin(a)*o.r*.65)});rainGroup.children.forEach((d,i)=>{d.position.y=-((t*1.1+i*.35)%2.2)});actors.forEach(a=>{a.progress=(a.progress+.00022*a.speed*60)%1;const p=a.path.getPointAt(a.progress),tan=a.path.getTangentAt(a.progress);a.person.g.position.copy(p);a.person.g.rotation.y=Math.atan2(tan.x,tan.z);const sw=Math.sin(t*8+a.progress*10)*.16;a.person.legs[0].rotation.x=sw;a.person.legs[1].rotation.x=-sw;a.person.arms[0].rotation.x=-sw*.7;a.person.arms[1].rotation.x=sw*.7});renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+$('#loading').style.display='none';window.__watercycleReady&&window.__watercycleReady();
+</script>
+</body></html>
